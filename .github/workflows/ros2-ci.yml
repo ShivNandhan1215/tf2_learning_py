@@ -22,6 +22,13 @@ jobs:
         with:
           required-ros-distributions: jazzy
 
+      - name: Prepare custom action interface
+        shell: bash
+        run: |
+          mkdir -p ros2_ws/src
+          cp -r ros2_ws/src/tf2_learning_py/ci/action_tutorials_interfaces \
+            ros2_ws/src/action_tutorials_interfaces
+
       - name: Install dependencies
         shell: bash
         run: |
@@ -41,14 +48,14 @@ jobs:
             --ignore-src \
             -r -y
 
-      - name: Build package
+      - name: Build packages
         shell: bash
         run: |
           cd ros2_ws
           source /opt/ros/jazzy/setup.bash
 
           colcon build \
-            --packages-select tf2_learning_py \
+            --packages-up-to tf2_learning_py \
             --event-handlers console_direct+
 
       - name: Run tests
