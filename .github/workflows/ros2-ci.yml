@@ -27,18 +27,29 @@ jobs:
         run: |
           cd ros2_ws
           source /opt/ros/jazzy/setup.bash
+
           sudo apt-get update
-          sudo apt-get install -y python3-colcon-common-extensions python3-rosdep
+          sudo apt-get install -y \
+            python3-colcon-common-extensions \
+            python3-rosdep
+
           sudo rosdep init || true
           rosdep update
-          rosdep install --from-paths src --ignore-src -r -y
+
+          rosdep install \
+            --from-paths src \
+            --ignore-src \
+            -r -y
 
       - name: Build package
         shell: bash
         run: |
           cd ros2_ws
           source /opt/ros/jazzy/setup.bash
-          colcon build --packages-select tf2_learning_py
+
+          colcon build \
+            --packages-select tf2_learning_py \
+            --event-handlers console_direct+
 
       - name: Run tests
         shell: bash
@@ -46,5 +57,28 @@ jobs:
           cd ros2_ws
           source /opt/ros/jazzy/setup.bash
           source install/setup.bash
-          colcon test --packages-select tf2_learning_py
-          colcon test-result --verbose
+
+          set +e
+
+          colcon test \
+            --packages-select tf2_learning_py \
+            --event-handlers console_direct+
+
+          TEST_EXIT=$?
+
+          echo "========== TEST RESULTS =========="
+
+          colcon test-result \
+            --verbose \
+            --test-result-base build/tf2_learning_py
+
+          echo "========== TEST LOG FILES =========="
+
+          find log build/tf2_learning_py \
+            -type f \
+            \( -name "*.log" -o -name "*.xml" \) \
+            -print
+
+          echo "========== END TEST DIAGNOSTICS =========="
+
+          exit $TEST_EXIT
