@@ -1,7 +1,7 @@
 """Setup configuration for the tf2_learning_py package."""
 
-import os
 from glob import glob
+import os
 
 from setuptools import find_packages, setup
 
